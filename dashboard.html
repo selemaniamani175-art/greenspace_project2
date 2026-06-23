@@ -1,0 +1,294 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Dar es Salaam Urban Green Space Inventory & Monitoring System</title>
+
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+<link rel="stylesheet" href="https://unpkg.com/leaflet/dist/leaflet.css">
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script src="https://unpkg.com/leaflet/dist/leaflet.js"></script>
+
+<style>
+body{background:#f4f6f9}
+.sidebar{
+position:fixed;left:0;top:0;width:250px;height:100%;
+background:#0b2545;color:white;padding:20px
+}
+.sidebar a{
+display:block;color:white;text-decoration:none;
+padding:10px;margin:5px 0;border-radius:6px
+}
+.sidebar a:hover{background:#163d6b}
+.main{margin-left:270px;padding:20px}
+.card-box{
+background:white;border-radius:10px;padding:20px;
+box-shadow:0 2px 8px rgba(0,0,0,.1)
+}
+#map{height:500px;border-radius:10px}
+</style>
+</head>
+<body>
+
+<div class="sidebar">
+<h4>Green Space System</h4>
+<hr>
+<a href="/">Dashboard</a>
+<a href="/greenspaces-list/">Green Spaces</a>
+<a href="/incidents-list/">Incidents</a>
+<a href="/history-list/">Condition History</a>
+<a href="/alerts/">Alerts</a>
+<a href="/reports/">Reports</a>
+<a href="/api-summary/">API Summary</a>
+<a href="/logout/">Logout</a>
+</div>
+
+<div class="main">
+
+<div class="d-flex justify-content-between mb-3">
+<h2>Dar es Salaam Urban Green Space Inventory & Monitoring System</h2>
+<button onclick="window.print()" class="btn btn-primary">Print/PDF Report</button>
+</div>
+
+<div class="row g-3 mb-4">
+<div class="col-md-2"><div class="card-box"><h3>{{ total_spaces }}</h3>Total Spaces</div></div>
+<div class="col-md-2"><div class="card-box"><h3>{{ total_incidents }}</h3>Incidents</div></div>
+<div class="col-md-2"><div class="card-box"><h3>{{ healthy_count }}</h3>Healthy</div></div>
+<div class="col-md-2"><div class="card-box"><h3>{{ warning_count }}</h3>Warning</div></div>
+<div class="col-md-2"><div class="card-box"><h3>{{ danger_count }}</h3>Danger</div></div>
+<div class="col-md-2"><div class="card-box"><h3>{{ average_score }}</h3>Avg Score</div></div>
+</div>
+
+<div class="card-box mb-4">
+<h4>GIS Monitoring Map</h4>
+<div id="map"></div>
+</div>
+
+<div class="row">
+<div class="col-md-6">
+<div class="card-box">
+<h4>Condition Status</h4>
+<canvas id="statusChart"></canvas>
+</div>
+</div>
+
+<div class="col-md-6">
+<div class="card-box">
+<h4>Green Space Types</h4>
+<canvas id="typeChart"></canvas>
+</div>
+</div>
+</div>
+
+<div class="card-box mt-4">
+<h4>Critical Alert Sites</h4>
+<table class="table table-bordered">
+<tr>
+<th>Name</th>
+<th>District</th>
+<th>Score</th>
+</tr>
+
+{% for site in danger_sites %}
+<tr>
+<td>{{ site.name }}</td>
+<td>{{ site.district }}</td>
+<td>{{ site.condition_score }}</td>
+</tr>
+{% empty %}
+<tr><td colspan="3">No danger sites</td></tr>
+{% endfor %}
+
+</table>
+</div>
+
+<div class="card-box mt-4">
+<h4>Recent Incidents</h4>
+<table class="table table-striped">
+<tr>
+<th>Green Space</th>
+<th>Incident</th>
+<th>Description</th>
+<th>Date</th>
+</tr>
+
+{% for incident in incidents %}
+<tr>
+<td>{{ incident.greenspace.name }}</td>
+<td>{{ incident.incident_type }}</td>
+<td>{{ incident.description }}</td>
+<td>{{ incident.date_reported }}</td>
+</tr>
+{% empty %}
+<tr><td colspan="4">No incidents found</td></tr>
+{% endfor %}
+
+</table>
+</div>
+
+</div>
+
+<script>
+
+var map = L.map('map').setView([-6.7924, 39.2083], 11);
+
+L.tileLayer(
+'https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',
+{
+    attribution:'© OpenStreetMap'
+}
+).addTo(map);
+
+
+/* ==========================
+   MAP MARKERS
+========================== */
+
+{% for site in greenspaces %}
+
+var markerColor = "#28a745";
+var statusText = "Healthy";
+
+{% if site.condition_score < 40 %}
+markerColor = "#dc3545";
+statusText = "Danger";
+{% elif site.condition_score < 70 %}
+markerColor = "#ffc107";
+statusText = "Warning";
+{% endif %}
+
+L.circleMarker(
+[
+{{ site.latitude }},
+{{ site.longitude }}
+],
+{
+    radius:10,
+    color:markerColor,
+    fillColor:markerColor,
+    fillOpacity:0.8,
+    weight:2
+}
+)
+.addTo(map)
+.bindPopup(
+"<h6>{{ site.name }}</h6>" +
+"<b>Type:</b> {{ site.greenspace_type }}<br>" +
+"<b>District:</b> {{ site.district }}<br>" +
+"<b>Ward:</b> {{ site.ward }}<br>" +
+"<b>Condition Score:</b> {{ site.condition_score }}<br>" +
+"<b>Status:</b> " + statusText
+);
+
+{% endfor %}
+
+
+/* ==========================
+   CONDITION STATUS CHART
+========================== */
+
+new Chart(
+document.getElementById('statusChart'),
+{
+    type:'pie',
+
+    data:{
+        labels:[
+            'Healthy',
+            'Warning',
+            'Danger'
+        ],
+
+        datasets:[{
+            data:[
+                {{ healthy_count }},
+                {{ warning_count }},
+                {{ danger_count }}
+            ],
+
+            backgroundColor:[
+                '#28a745',
+                '#ffc107',
+                '#dc3545'
+            ],
+
+            borderWidth:2,
+            borderColor:'#ffffff'
+        }]
+    },
+
+    options:{
+        responsive:true,
+
+        plugins:{
+            legend:{
+                position:'top'
+            }
+        }
+    }
+});
+
+
+/* ==========================
+   GREEN SPACE TYPES CHART
+========================== */
+
+new Chart(
+document.getElementById('typeChart'),
+{
+    type:'bar',
+
+    data:{
+
+        labels:[
+            'Park',
+            'Garden',
+            'Wetland',
+            'Corridor'
+        ],
+
+        datasets:[{
+
+            label:'Number of Green Spaces',
+
+            data:[
+                {{ park_count }},
+                {{ garden_count }},
+                {{ wetland_count }},
+                {{ corridor_count }}
+            ],
+
+            backgroundColor:[
+                '#198754',
+                '#20c997',
+                '#0dcaf0',
+                '#6f42c1'
+            ],
+
+            borderWidth:1
+        }]
+    },
+
+    options:{
+
+        responsive:true,
+
+        plugins:{
+            legend:{
+                display:true
+            }
+        },
+
+        scales:{
+            y:{
+                beginAtZero:true,
+                ticks:{
+                    stepSize:1
+                }
+            }
+        }
+    }
+});
+
+</script>

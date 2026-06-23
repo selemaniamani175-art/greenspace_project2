@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Condition History</title>
+
+    <style>
+
+        body{
+            font-family: Arial, sans-serif;
+            background:#f4f6f9;
+            margin:0;
+            padding:20px;
+        }
+
+        .container{
+            max-width:1200px;
+            margin:auto;
+        }
+
+        h1{
+            color:#2c3e50;
+        }
+
+        .top-menu{
+            margin-bottom:20px;
+        }
+
+        .top-menu a{
+            text-decoration:none;
+            padding:10px 15px;
+            background:#3498db;
+            color:white;
+            border-radius:5px;
+            margin-right:10px;
+        }
+
+        .top-menu a:hover{
+            background:#2980b9;
+        }
+
+        table{
+            width:100%;
+            border-collapse:collapse;
+            background:white;
+        }
+
+        table th{
+            background:#2c3e50;
+            color:white;
+            padding:12px;
+        }
+
+        table td{
+            padding:12px;
+            border-bottom:1px solid #ddd;
+        }
+
+        tr:hover{
+            background:#f1f1f1;
+        }
+
+        .increase{
+            color:green;
+            font-weight:bold;
+        }
+
+        .decrease{
+            color:red;
+            font-weight:bold;
+        }
+
+        .same{
+            color:orange;
+            font-weight:bold;
+        }
+
+        .card{
+            background:white;
+            padding:20px;
+            border-radius:10px;
+            box-shadow:0px 2px 5px rgba(0,0,0,0.2);
+        }
+
+    </style>
+
+</head>
+<body>
+
+<div class="container">
+
+    <h1>Condition Change History</h1>
+
+    <div class="top-menu">
+
+        <a href="/">Dashboard</a>
+
+        <a href="/greenspaces/">Green Spaces</a>
+
+        <a href="/incidents/">Incidents</a>
+
+        <a href="/alerts/">Alerts</a>
+
+        <a href="/reports/">Reports</a>
+
+    </div>
+
+    <div class="card">
+
+        <table>
+
+            <thead>
+
+                <tr>
+
+                    <th>Green Space</th>
+
+                    <th>Old Score</th>
+
+                    <th>New Score</th>
+
+                    <th>Change</th>
+
+                    <th>Remarks</th>
+
+                    <th>Date</th>
+
+                </tr>
+
+            </thead>
+
+            <tbody>
+
+            {% for item in history %}
+
+                <tr>
+
+                    <td>
+                        {{ item.greenspace.name }}
+                    </td>
+
+                    <td>
+                        {{ item.old_score }}
+                    </td>
+
+                    <td>
+                        {{ item.new_score }}
+                    </td>
+
+                    <td>
+
+                        {% if item.new_score > item.old_score %}
+
+                            <span class="increase">
+                                Improved
+                            </span>
+
+                        {% elif item.new_score < item.old_score %}
+
+                            <span class="decrease">
+                                Declined
+                            </span>
+
+                        {% else %}
+
+                            <span class="same">
+                                No Change
+                            </span>
+
+                        {% endif %}
+
+                    </td>
+
+                    <td>
+
+                        {% if item.remarks %}
+                            {{ item.remarks }}
+                        {% else %}
+                            -
+                        {% endif %}
+
+                    </td>
+
+                    <td>
+                        {{ item.change_date }}
+                    </td>
+
+                </tr>
+
+            {% empty %}
+
+                <tr>
+
+                    <td colspan="6" style="text-align:center;">
+                        No condition history found
+                    </td>
+
+                </tr>
+
+            {% endfor %}
+
+            </tbody>
+
+        </table>
+
+    </div>
+
+</div>
+
+</body>
+</html>

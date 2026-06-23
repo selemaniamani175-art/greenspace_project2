@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>Dar es Salaam Urban Green Space Reports</title>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+<style>
+
+body{
+    margin:0;
+    font-family:Arial, sans-serif;
+    background:#eef2f7;
+}
+
+.header{
+    background:#0d3b66;
+    color:white;
+    padding:20px;
+}
+
+.container{
+    padding:20px;
+}
+
+.cards{
+    display:grid;
+    grid-template-columns:repeat(auto-fit,minmax(220px,1fr));
+    gap:20px;
+    margin-bottom:25px;
+}
+
+.card{
+    background:white;
+    padding:20px;
+    border-radius:10px;
+    text-align:center;
+    box-shadow:0 3px 8px rgba(0,0,0,.1);
+}
+
+.card h2{
+    margin:0;
+    font-size:32px;
+    color:#0d3b66;
+}
+
+.card p{
+    margin-top:10px;
+    font-weight:bold;
+}
+
+.report-box{
+    background:white;
+    padding:20px;
+    border-radius:10px;
+    margin-bottom:20px;
+}
+
+.status-good{
+    color:green;
+    font-weight:bold;
+}
+
+.status-warning{
+    color:orange;
+    font-weight:bold;
+}
+
+.status-danger{
+    color:red;
+    font-weight:bold;
+}
+
+button{
+    background:#0d3b66;
+    color:white;
+    border:none;
+    padding:12px 20px;
+    border-radius:5px;
+    cursor:pointer;
+}
+
+button:hover{
+    background:#082b4c;
+}
+
+canvas{
+    background:white;
+    padding:15px;
+    border-radius:10px;
+}
+
+</style>
+
+</head>
+
+<body>
+
+<div class="header">
+
+<h1>Dar es Salaam Urban Green Space Inventory & Monitoring System</h1>
+
+<h3>Monitoring Reports</h3>
+
+</div>
+
+<div class="container">
+
+<div class="cards">
+
+<div class="card">
+<h2>{{ total_spaces }}</h2>
+<p>Total Green Spaces</p>
+</div>
+
+<div class="card">
+<h2>{{ total_incidents }}</h2>
+<p>Total Incidents</p>
+</div>
+
+<div class="card">
+<h2>{{ danger_sites }}</h2>
+<p>Danger Sites</p>
+</div>
+
+<div class="card">
+<h2>{{ warning_sites }}</h2>
+<p>Warning Sites</p>
+</div>
+
+<div class="card">
+<h2>{{ healthy_sites }}</h2>
+<p>Healthy Sites</p>
+</div>
+
+</div>
+
+<div class="report-box">
+
+<h2>System Status</h2>
+
+{% if danger_sites > 0 %}
+
+<p class="status-danger">
+Critical Alert: Immediate intervention required.
+</p>
+
+{% elif warning_sites > 0 %}
+
+<p class="status-warning">
+Monitoring Required: Some sites need attention.
+</p>
+
+{% else %}
+
+<p class="status-good">
+All Green Spaces are Healthy.
+</p>
+
+{% endif %}
+
+</div>
+
+<div class="report-box">
+
+<h2>Condition Distribution</h2>
+
+<canvas id="reportChart"></canvas>
+
+</div>
+
+<div class="report-box">
+
+<h2>Report Summary</h2>
+
+<ul>
+<li>Total Green Spaces Registered: {{ total_spaces }}</li>
+<li>Total Incidents Reported: {{ total_incidents }}</li>
+<li>Healthy Sites: {{ healthy_sites }}</li>
+<li>Warning Sites: {{ warning_sites }}</li>
+<li>Danger Sites: {{ danger_sites }}</li>
+</ul>
+
+</div>
+
+<div class="report-box">
+
+<button onclick="window.print()">
+Print / Save PDF Report
+</button>
+
+</div>
+
+</div>
+
+<script>
+
+const ctx =
+document.getElementById('reportChart');
+
+new Chart(ctx,{
+
+type:'pie',
+
+data:{
+
+labels:[
+'Healthy',
+'Warning',
+'Danger'
+],
+
+datasets:[{
+
+data:[
+{{ healthy_sites }},
+{{ warning_sites }},
+{{ danger_sites }}
+],
+
+backgroundColor:[
+'green',
+'orange',
+'red'
+]
+
+}]
+
+}
+
+});
+
+</script>
+
+</body>
+</html>

@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>Alerts</title>
+
+<style>
+
+body{
+font-family:Arial;
+padding:20px;
+background:#f4f6f9;
+}
+
+table{
+width:100%;
+background:white;
+border-collapse:collapse;
+}
+
+th,td{
+padding:12px;
+border:1px solid #ddd;
+}
+
+th{
+background:red;
+color:white;
+}
+
+</style>
+
+</head>
+
+<body>
+
+<h1>Critical Alert Sites</h1>
+
+<table>
+
+<tr>
+<th>Name</th>
+<th>District</th>
+<th>Condition Score</th>
+</tr>
+
+{% for site in danger_sites %}
+
+<tr>
+
+<td>{{ site.name }}</td>
+<td>{{ site.district }}</td>
+<td>{{ site.condition_score }}</td>
+
+</tr>
+
+{% empty %}
+
+<tr>
+<td colspan="3">No alerts</td>
+</tr>
+
+{% endfor %}
+
+</table>
+
+</body>
+</html>

@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html>
+<head>
+
+<title>Green Spaces</title>
+
+<style>
+
+body{
+font-family:Arial;
+padding:20px;
+background:#f4f6f9;
+}
+
+table{
+width:100%;
+background:white;
+border-collapse:collapse;
+}
+
+th,td{
+padding:10px;
+border:1px solid #ddd;
+}
+
+th{
+background:#2c3e50;
+color:white;
+}
+
+</style>
+
+</head>
+
+<body>
+
+<h1>Green Space Inventory</h1>
+
+<table>
+
+<tr>
+
+<th>Name</th>
+<th>Type</th>
+<th>Ownership</th>
+<th>Ward</th>
+<th>District</th>
+<th>Area</th>
+<th>Score</th>
+
+</tr>
+
+{% for site in greenspaces %}
+
+<tr>
+
+<td>{{ site.name }}</td>
+<td>{{ site.greenspace_type }}</td>
+<td>{{ site.ownership }}</td>
+<td>{{ site.ward }}</td>
+<td>{{ site.district }}</td>
+<td>{{ site.area_size }}</td>
+<td>{{ site.condition_score }}</td>
+
+</tr>
+
+{% endfor %}
+
+</table>
+
+</body>
+</html>

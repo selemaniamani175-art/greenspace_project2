@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html>
+<head>
+
+<title>Incidents</title>
+
+<style>
+
+body{
+font-family:Arial;
+padding:20px;
+background:#f4f6f9;
+}
+
+table{
+width:100%;
+background:white;
+border-collapse:collapse;
+}
+
+th,td{
+padding:10px;
+border:1px solid #ddd;
+}
+
+th{
+background:#2c3e50;
+color:white;
+}
+
+img{
+width:120px;
+}
+
+</style>
+
+</head>
+
+<body>
+
+<h1>Incident Reports</h1>
+
+<table>
+
+<tr>
+
+<th>Green Space</th>
+<th>Incident</th>
+<th>Description</th>
+<th>Image</th>
+<th>Date</th>
+
+</tr>
+
+{% for incident in incidents %}
+
+<tr>
+
+<td>{{ incident.greenspace.name }}</td>
+
+<td>{{ incident.incident_type }}</td>
+
+<td>{{ incident.description }}</td>
+
+<td>
+
+{% if incident.image %}
+<img src="{{ incident.image.url }}">
+{% else %}
+No Image
+{% endif %}
+
+</td>
+
+<td>{{ incident.date_reported }}</td>
+
+</tr>
+
+{% endfor %}
+
+</table>
+
+</body>
+</html>
